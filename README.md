@@ -4,7 +4,7 @@
 
 A worker can describe a completed job in Hindi, Hinglish or English, review the extracted details, choose the right customer using their address or a familiar landmark, confirm charges, and produce a shareable invoice. Payments, balances and follow-up reminders stay linked to each job.
 
-**Round 2 prototype scope:** The end-to-end ledger and manual entry work for service jobs generally. The bundled **no-key voice-text parser is currently optimized for electrical jobs** (fan repairs, wiring, parts and labour); other trades can use the editable draft/manual entry, and broader vocabulary is a future extension. The shipped prototype is not a full voice agent or an automated WhatsApp sender.
+**Round 2 prototype scope:** The end-to-end ledger and manual entry work for service jobs generally. The bundled **no-key voice-text parser is currently optimized for electrical jobs** (fan repairs, wiring, parts and labour); other trades can use the editable draft/manual entry, and broader vocabulary is a future extension. Dictate a job with Wispr Flow or type it in, review the extracted details, and open a prefilled WhatsApp message to share the invoice.
 
 ## Start here — one command, no secrets
 
@@ -43,17 +43,17 @@ Try the Hindi or English sample buttons too. For a plumber or mechanic example, 
 
 ## What is actually implemented
 
-| Capability | Round 2 prototype behavior |
-| --- | --- |
-| Voice-first entry | Wispr Flow-compatible focused text field; Hindi, Hinglish and English samples; typing and paste fallback |
-| No-key extraction | Local parser for common electrical jobs, charges, advances, numeric/selected spoken numbers and Devanagari digits |
-| Identity disambiguation | Candidate ranking by customer name, address and landmark; explicit customer choice before saving |
-| Corrections & validation | Targeted correction transcript, editable draft fields, confirmation before persistence |
-| Invoice | Itemized ledger invoice; browser print/save-as-PDF, copy and WhatsApp prefilled-share link |
-| Payments | Advances and subsequent payment entries, outstanding amount and paid/part-paid/unpaid status |
-| Reminders | In-app follow-up dates and status, automatically completed when the invoice is fully paid |
-| Dashboard | Persisted invoice count, total collections, outstanding balances and active reminders |
-| Optional AI | Opt-in OpenAI extraction enhancement when `OPENAI_API_KEY` is supplied; local parser remains available on failure |
+| Capability               | Round 2 prototype behavior                                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Voice-first entry        | Wispr Flow-compatible focused text field; Hindi, Hinglish and English samples; typing and paste fallback          |
+| No-key extraction        | Local parser for common electrical jobs, charges, advances, numeric/selected spoken numbers and Devanagari digits |
+| Identity disambiguation  | Candidate ranking by customer name, address and landmark; explicit customer choice before saving                  |
+| Corrections & validation | Targeted correction transcript, editable draft fields, confirmation before persistence                            |
+| Invoice                  | Itemized ledger invoice; browser print/save-as-PDF, copy and WhatsApp prefilled-share link                        |
+| Payments                 | Advances and subsequent payment entries, outstanding amount and paid/part-paid/unpaid status                      |
+| Reminders                | In-app follow-up dates and status, automatically completed when the invoice is fully paid                         |
+| Dashboard                | Persisted invoice count, total collections, outstanding balances and active reminders                             |
+| Optional AI              | Opt-in OpenAI extraction enhancement when `OPENAI_API_KEY` is supplied; local parser remains available on failure |
 
 **Intentional limits:** Reminders are visible **inside the app**; there is no SMS/WhatsApp notification scheduler. The WhatsApp action opens a draft, not an automatically sent message. PDF output uses the browser's print/save function rather than a separate generated PDF file. There is no wake-word activation, background audio capture, user authentication, multi-tenant synchronization or live payment collection integration. Voice questions such as “Aaj kitni kamai hui?” are part of the product vision; the prototype currently shows business totals through the dashboard rather than a conversational query interface.
 
@@ -67,44 +67,3 @@ Try the Hindi or English sample buttons too. For a plumber or mechanic example, 
 - **Failures:** Correct mistranscribed names, services or prices in the draft; select from matching customers; never save an unconfirmed identity or amount. The server validates invoice and payment limits before persisting changes. If connectivity fails, retry the operation rather than assuming it succeeded.
 
 Optional settings are documented in `.env.example`. The app starts without copying it. The model name defaults to `gpt-4o-mini` if the optional feature is enabled; model pricing and availability depend on the provider, so no zero-cost claim is made for that path.
-
-## Automated verification
-
-The repository includes Go backend tests, frontend helper tests, a clean Compose smoke test and a GitHub Actions workflow. With Go 1.25, a C compiler, SQLite development headers (SQLite 3.38+) and Node 22+ installed:
-
-```bash
-cd web
-npm ci
-npm test
-npm run build
-cd ../server
-go test -race ./...
-```
-
-For the intended one-command reviewer experience, use `docker compose up --build` from the project root. The application serves the UI on port 3000 and exposes `GET /api/health`. `scripts/smoke.mjs` exercises the keyless API flow; GitHub Actions runs it against a fresh Compose project.
-
-## Round 2 submission guide
-
-The organizers request **one submission by November 30, 2026, 11:59 pm**:
-
-1. **Public GitHub repository** containing the original source, this README, `docker-compose.yml`, `.env.example` and a working app on the published port without secrets. This project contains substantially more than 300 lines of authored application code.
-2. **YouTube demo (public or unlisted, ≤3 minutes)** demonstrating the real working prototype. A proposed narration/shot list is in [`docs/DEMO_VIDEO_SCRIPT.md`](docs/DEMO_VIDEO_SCRIPT.md).
-3. **PDF pitch deck**, with the important points written as selectable/readable text: problem and solution; target users and potential market; dependencies and cost/outage fallback; first-user launch and growth plan. Draft slide copy is in [`docs/PITCH_DECK_COPY.md`](docs/PITCH_DECK_COPY.md). **The Markdown file is not the submitted PDF**; export the final slide deck to PDF.
-4. **Optional live deployment URL** for a small bonus. Localhost is not a public live link; include a URL only if the hosted build actually works.
-
-**Before submission:** push this folder to a **public** GitHub repository, verify a clean `docker compose up --build`, record/upload the video, create/export the PDF and test any optional public demo URL. This archive does not establish that those external submissions have happened.
-
-## API overview
-
-| Endpoint | Operation |
-| --- | --- |
-| `GET /api/health` | Server status, optional-model availability and India-local date |
-| `POST /api/extract` | Parse transcript / apply correction to draft |
-| `POST /api/match` | Re-rank matching customers after draft edits |
-| `GET /api/jobs`, `GET /api/jobs/{id}` | View invoices |
-| `POST /api/jobs` | Confirm draft and issue invoice |
-| `POST /api/jobs/{id}/payments` | Record a payment |
-| `GET /api/reminders`, `POST /api/jobs/{id}/reminders` | View/create follow-ups |
-| `POST /api/reminders/{id}/complete` | Mark a reminder completed |
-
-KaamSaathi is a **hackathon prototype**, not an accounting or tax-compliance product. Seeded customer records are fictional.
