@@ -37,7 +37,7 @@ export const errorText = (error: unknown) => error instanceof Error ? error.mess
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 })
 export const money = (paise: number) => rupees.format(paise / 100)
 export const invoiceNumber = (id: number) => 'KS-' + String(id).padStart(4, '0')
-export const dateLabel = (date: string) => date ? new Intl.DateTimeFormat('en-IN', {
+export const dateLabel = (date: string, locale = 'en-IN') => date ? new Intl.DateTimeFormat(locale, {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(date + 'T00:00:00Z')) : ''
 export const localDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())

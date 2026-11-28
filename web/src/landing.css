@@ -11,7 +11,11 @@
 .landing-header { background: var(--paper); border-bottom: 1px solid var(--line); }
 .landing-nav { display: flex; align-items: center; justify-content: space-between; min-height: 70px; gap: 10px; }
 .landing-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--pine); text-decoration: none; font-size: 1.18rem; font-weight: 820; letter-spacing: -.055em; }
-.landing-nav-actions { display: flex; align-items: center; gap: 24px; }
+.landing-nav-actions { display: flex; align-items: center; gap: clamp(6px, 2vw, 24px); }
+@media (max-width: 440px) {
+  .landing-nav { padding-block: 7px; }
+  .landing-nav-actions { flex-wrap: wrap; justify-content: flex-end; }
+}
 .landing-link { display: none; font-weight: 700; font-size: .86rem; text-decoration: none; }
 .landing-link:hover, .landing-secondary:hover { text-decoration: underline; }
 .landing a:focus-visible { outline: 3px solid #7fa75d; outline-offset: 4px; }
