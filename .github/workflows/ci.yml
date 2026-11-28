@@ -1,0 +1,44 @@
+name: Verify KaamSaathi
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - name: Backend and ledger tests
+        working-directory: server
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsqlite3-dev
+          go test -race ./...
+      - name: Frontend tests and build
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Start fresh keyless Compose project and verify
+        env:
+          COMPOSE_PROJECT_NAME: kaamsaathi-ci
+          OPENAI_API_KEY: ''
+        run: |
+          docker compose up --build --detach --wait
+          node scripts/smoke.mjs
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose -p kaamsaathi-ci logs --no-color
+      - name: Remove CI containers and test volume
+        if: always()
+        run: docker compose -p kaamsaathi-ci down -v

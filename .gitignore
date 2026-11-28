@@ -1,0 +1,14 @@
+.DS_Store
+.cache/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+data/
+*.db
+*.db-shm
+*.db-wal
+/kaamsaathi
+/server/kaamsaathi
+/*.zip

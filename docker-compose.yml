@@ -1,0 +1,22 @@
+services:
+  kaamsaathi:
+    build: .
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      DB_PATH: /data/kaamsaathi.db
+      WEB_DIR: /app/web
+      SEED_DEMO: "${SEED_DEMO:-true}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-gpt-4o-mini}"
+    volumes:
+      - kaamsaathi-data:/data
+    healthcheck:
+      test: ["CMD", "/app/kaamsaathi", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 8
+      start_period: 5s
+volumes:
+  kaamsaathi-data:
