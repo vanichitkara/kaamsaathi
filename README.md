@@ -66,4 +66,13 @@ Try the Hindi or English sample buttons too. For a plumber or mechanic example, 
 - **Optional model:** OpenAI can assist extraction when the operator sets `OPENAI_API_KEY` and opts in per transcript. Without a key, or if model access fails or becomes expensive, the local parser and editable workflow remain operational. Do not send real customer data through a public demo.
 - **Failures:** Correct mistranscribed names, services or prices in the draft; select from matching customers; never save an unconfirmed identity or amount. The server validates invoice and payment limits before persisting changes. If connectivity fails, retry the operation rather than assuming it succeeded.
 
-Optional settings are documented in `.env.example`. The app starts without copying it. The model name defaults to `gpt-4o-mini` if the optional feature is enabled; model pricing and availability depend on the provider, so no zero-cost claim is made for that path.
+### Environment variables
+
+All four settings are optional. To override a default, copy `.env.example` to `.env` beside `docker-compose.yml` and edit it before starting Compose.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `WEB_PORT` | `3000` | Port on the host that serves the app. |
+| `SEED_DEMO` | `true` | Populate a fresh database with fictional demo records. Set to `false` to start empty. |
+| `OPENAI_API_KEY` | Empty | Enables optional OpenAI extraction when selected for a transcript. Local extraction works without a key. |
+| `OPENAI_MODEL` | `gpt-4o-mini` | Model used for optional OpenAI extraction. Provider pricing applies. |
